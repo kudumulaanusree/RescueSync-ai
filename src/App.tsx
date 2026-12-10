@@ -64,6 +64,7 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [authConnectionError, setAuthConnectionError] = useState<string | null>(null);
   const [demoLoading, setDemoLoading] = useState(false);
   const [demoSteps, setDemoSteps] = useState<string[] | null>(null);
   const [plannerRequestId, setPlannerRequestId] = useState<string | undefined>(undefined);
@@ -72,8 +73,14 @@ export default function App() {
     try {
       const status = await api.getAuthStatus();
       setHasAccounts(status.hasAccounts);
-    } catch {
-      setHasAccounts(false);
+      setAuthConnectionError(null);
+    } catch (err) {
+      setHasAccounts(true);
+      setAuthConnectionError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to reach the RescueSync backend API server.'
+      );
     } finally {
       setAuthReady(true);
     }
@@ -191,6 +198,7 @@ export default function App() {
       <SignInPage
         hasAccounts={hasAccounts}
         initialTab={signInInitialTab}
+        backendError={authConnectionError}
         onLogin={handleLogin}
         onRegister={handleRegister}
       />

@@ -555,13 +555,20 @@ async function startServer() {
     return res.json({ state });
   });
 
+  // Ensure unknown /api/* routes always return JSON instead of HTML/text fallbacks
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ error: 'API endpoint not found.' });
+  });
+
   // Serve Vite middleware in dev, or built static assets in prod
   const distDir = path.resolve(process.cwd(), 'dist');
-  const isProd = process.env.NODE_ENV === 'production' && fs.existsSync(distDir);
+  const isProd =
+    process.env.NODE_ENV === 'production' ||
+    (process.env.NODE_ENV !== 'development' && fs.existsSync(distDir));
 
   if (isProd) {
     app.use(express.static(distDir));
-    app.get('*all', (_req, res) => {
+    app.get('*', (_req, res) => {
       res.sendFile(path.join(distDir, 'index.html'));
     });
   } else {

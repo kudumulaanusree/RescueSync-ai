@@ -40,12 +40,27 @@ async function requestJson<T>(url: string, options?: RequestInit): Promise<T> {
     headers,
   });
 
-  const data = await res.json();
+  const rawText = await res.text();
+  let data: Record<string, unknown> = {};
+  if (rawText) {
+    try {
+      data = JSON.parse(rawText) as Record<string, unknown>;
+    } catch {
+      throw new Error(
+        `Backend API is unreachable at this URL (HTTP ${res.status}). Use the live Development App URL or publish the full-stack server.`
+      );
+    }
+  }
+
   if (!res.ok) {
     if (res.status === 401 && !url.startsWith('/api/auth/login') && onUnauthorizedHandler) {
       onUnauthorizedHandler();
     }
-    throw new Error(data.error || `Request failed (${res.status})`);
+    const errMsg =
+      typeof data.error === 'string' && data.error
+        ? data.error
+        : `Request failed (${res.status})`;
+    throw new Error(errMsg);
   }
   return data as T;
 }

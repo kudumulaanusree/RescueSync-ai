@@ -15,6 +15,7 @@ import type { AuthUser, OperatorRole } from '../types/rescue';
 
 interface SignInPageProps {
   hasAccounts: boolean;
+  backendError?: string | null;
   onLogin: (email: string, password: string) => Promise<void>;
   onRegister: (payload: {
     email: string;
@@ -27,6 +28,7 @@ interface SignInPageProps {
 
 export function SignInPage({
   hasAccounts,
+  backendError,
   onLogin,
   onRegister,
   initialTab,
@@ -145,15 +147,15 @@ export function SignInPage({
               </button>
             </div>
 
-            {!hasAccounts && tab === 'register' && (
+            {!hasAccounts && !backendError && tab === 'register' && (
               <div className="mt-4 rounded-lg border border-cyan-500/30 bg-cyan-950/30 px-3.5 py-2.5 text-xs text-cyan-200">
                 No operator accounts exist yet. Create your first commander account below to unlock the dashboard.
               </div>
             )}
 
-            {error && (
+            {(error || backendError) && (
               <div className="mt-4 rounded-lg border border-red-500/40 bg-red-950/40 px-3.5 py-2.5 text-xs text-red-300">
-                {error}
+                {error || backendError}
               </div>
             )}
 
